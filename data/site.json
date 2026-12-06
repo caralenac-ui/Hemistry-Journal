@@ -1,1 +1,28 @@
-{"name":"The Hemistry Journal","tag":"The molecular science of fashion & beauty","logo":"","footer":"© 2026 The Hemistry Journal\nAll articles are for educational purposes.","cats":[{"id":"mat","name":"Materials & Fabrics","color":"#2a9d8f"},{"id":"beauty","name":"Beauty Chemistry","color":"#f08a7e"},{"id":"dye","name":"Dyes & Pigments","color":"#e9c46a"},{"id":"hist","name":"History","color":"#8e6dbf"}]}
+{
+ "name": "The Hemistry Journal",
+ "tag": "The molecular science of fashion & beauty",
+ "logo": "",
+ "footer": "© 2026 The Hemistry Journal\nAll articles are for educational purposes.",
+ "cats": [
+  {
+   "id": "mat",
+   "name": "Materials & Fabrics",
+   "color": "#2a9d8f"
+  },
+  {
+   "id": "beauty",
+   "name": "Beauty Chemistry",
+   "color": "#f08a7e"
+  },
+  {
+   "id": "dye",
+   "name": "Dyes & Pigments",
+   "color": "#e9c46a"
+  },
+  {
+   "id": "hist",
+   "name": "History",
+   "color": "#8e6dbf"
+  }
+ ]
+}
