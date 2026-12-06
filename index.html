@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Hemistry Journal</title>
+<meta name="description" content="The molecular science of fashion and beauty.">
+<link rel="stylesheet" href="style.css">
+</head><body><div class="wrap">
+<header id="hd"></header><nav id="nav"></nav><main id="main"></main><footer id="ft"></footer>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let S,P,view={t:'home',id:null,filter:'all'};
+const cat=id=>S.cats.find(c=>c.id===id)||{name:'Uncategorised',color:'#999'};
+const tagH=id=>{const c=cat(id);return `<span class="tag" style="border-color:${esc(c.color)}">${esc(c.name)}</span>`};
+const fmt=d=>{try{return new Date(d+'T12:00').toLocaleDateString('en-US',{year:'numeric',month:'long',day:'numeric'})}catch(e){return d}};
+async function load(){
+  const t='?t='+Date.now();
+  [S,P]=await Promise.all([fetch('data/site.json'+t).then(r=>r.json()),fetch('data/posts.json'+t).then(r=>r.json())]);
+  document.title=S.name;
+  const m=location.hash.match(/^#p-(\w+)$/);if(m)view={t:'post',id:m[1],filter:'all'};
+  render();
+}
+function render(){
+  $('hd').innerHTML=(S.logo?`<img class="logo" src="${esc(S.logo)}" alt="${esc(S.name)} logo">`:'')+`<h1 onclick="go('home','all')">${esc(S.name)}</h1><p>${esc(S.tag)}</p>`;
+  $('ft').textContent=S.footer;
+  $('nav').innerHTML=`<button onclick="go('home','all')">Home</button>`+S.cats.map(c=>`<button class="chip ${view.filter===c.id&&view.t==='home'?'on':''}" onclick="go('home','${c.id}')"><i style="background:${esc(c.color)}"></i>${esc(c.name)}</button>`).join('');
+  const m=$('main');
+  if(view.t==='post'){
+    const p=P.find(x=>x.id===view.id);
+    if(p){document.title=p.title+' — '+S.name;
+      m.innerHTML=`<article style="padding-top:24px"><button onclick="go('home','all')">← All articles</button><div style="margin-top:18px">${tagH(p.cat)}</div><h1>${esc(p.title)}</h1><p class="dek">${esc(p.dek)}</p><div class="meta">${fmt(p.date)}</div>${p.cover?`<img src="${esc(p.cover)}" style="width:100%;margin-top:16px" alt="">`:''}<div class="body">${p.body}</div>${p.fn&&p.fn.length?`<div class="fn"><b class="ui">Footnotes</b><ol>${p.fn.map(f=>`<li>${esc(f)}</li>`).join('')}</ol></div>`:''}</article>`;
+      return scrollTo(0,0)}
+    view.t='home';
+  }
+  const l=P.filter(p=>view.filter==='all'||p.cat===view.filter).sort((a,b)=>b.date.localeCompare(a.date));
+  m.innerHTML=l.length?l.map(p=>`<div class="card" onclick="go('post','${p.id}')">${p.cover?`<img src="${esc(p.cover)}" alt="">`:''}${tagH(p.cat)}<h2>${esc(p.title)}</h2><p class="dek">${esc(p.dek)}</p><div class="meta">${fmt(p.date)}</div></div>`).join(''):'<p class="meta" style="padding:30px 0">No articles yet.</p>';
+}
+function go(t,x){view.t=t;if(t==='home'){view.filter=x||'all';document.title=S.name;history.replaceState(null,'',location.pathname)}else{view.id=x;history.replaceState(null,'','#p-'+x)}render();scrollTo(0,0)}
+load().catch(()=>{$('main').innerHTML='<p style="padding:30px 0">Could not load articles.</p>'});
+</script></body></html>

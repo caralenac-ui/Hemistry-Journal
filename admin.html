@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Hemistry Journal — Editor</title>
+<link rel="stylesheet" href="style.css">
+</head><body>
+<div id="bar"><span id="bmsg">Unpublished changes</span><span class="spacer"></span><button onclick="publish()">Publish changes</button></div>
+<div class="wrap"><header><h1 style="cursor:default">Editor</h1><p>The Hemistry Journal</p></header><nav id="nav"></nav><main id="main" class="ui"></main></div>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const uid=()=>Math.random().toString(36).slice(2,9);
+let cfg={},S,P,sha={},view={t:'login',id:null},dirty=false;
+try{cfg=JSON.parse(localStorage.getItem('hj-admin')||'{}')}catch(e){}
+const mark=()=>{dirty=true;$('bmsg').textContent='Unpublished changes';$('bar').style.display='flex'};
+const b64=s=>btoa(unescape(encodeURIComponent(s))),unb64=s=>decodeURIComponent(escape(atob(s.replace(/\n/g,''))));
+async function gh(path,method,body){
+  const r=await fetch(`https://api.github.com/repos/${cfg.repo}/contents/${path}`+(method?'':`?ref=${cfg.branch}&t=${Date.now()}`),{method,headers:{Authorization:'Bearer '+cfg.token,Accept:'application/vnd.github+json','Content-Type':'application/json'},body:body&&JSON.stringify({...body,branch:cfg.branch})});
+  const j=await r.json();if(!r.ok)throw new Error(j.message||r.status);return j;
+}
+async function connect(){
+  cfg={repo:$('c_r').value.trim(),branch:$('c_b').value.trim()||'main',token:$('c_t').value.trim()};
+  $('c_msg').textContent='Connecting…';
+  try{const a=await gh('data/site.json'),b=await gh('data/posts.json');
+    S=JSON.parse(unb64(a.content));P=JSON.parse(unb64(b.content));sha={'data/site.json':a.sha,'data/posts.json':b.sha};
+    if($('c_s').checked)localStorage.setItem('hj-admin',JSON.stringify(cfg));
+    go('list')}catch(e){$('c_msg').textContent='Failed: '+e.message}
+}
+function logout(){localStorage.removeItem('hj-admin');location.reload()}
+function nav(){$('nav').innerHTML=view.t==='login'?'':`<button onclick="go('list')">Articles</button><button class="solid" onclick="newPost()">+ New article</button><button onclick="go('settings')">Site settings</button><span class="spacer"></span><a class="meta" href="index.html" target="_blank">View site ↗</a><button onclick="logout()">Sign out</button>`}
+function go(t,id){view.t=t;view.id=id||null;nav();const m=$('main');({login,list,edit,settings})[t](m);scrollTo(0,0)}
+function login(m){m.innerHTML=`<div class="panel"><b>Connect to your GitHub repository</b><p class="meta">Only someone with your access token can publish. Create a fine-grained token limited to this one repository with “Contents: Read and write”.</p>
+<label>Repository (username/repo)</label><input type="text" id="c_r" value="${esc(cfg.repo)}" placeholder="yourname/hemistry-journal"><label>Branch</label><input type="text" id="c_b" value="${esc(cfg.branch||'main')}"><label>Access token</label><input type="password" id="c_t" value="${esc(cfg.token)}">
+<label style="font-weight:400"><input type="checkbox" id="c_s" checked> Remember on this device</label><div class="row"><button class="solid" onclick="connect()">Connect</button><span id="c_msg" class="meta"></span></div></div>`}
+function list(m){const l=[...P].sort((a,b)=>b.date.localeCompare(a.date));m.innerHTML=l.length?l.map(p=>`<div class="card" style="cursor:default"><div class="row">${tagHtml(p.cat)}<span class="spacer"></span><button onclick="go('edit','${p.id}')">Edit</button></div><h2>${esc(p.title)}</h2><div class="meta">${esc(p.date)}</div></div>`).join(''):'<p class="meta">No articles yet.</p>'}
+const cat=id=>S.cats.find(c=>c.id===id)||{name:'Uncategorised',color:'#999'};
+const tagHtml=id=>{const c=cat(id);return `<span class="tag" style="border-color:${esc(c.color)}">${esc(c.name)}</span>`};
+const cur=()=>P.find(x=>x.id===view.id);
+function newPost(){const p={id:uid(),title:'',dek:'',cat:S.cats[0]?.id||'',date:new Date().toISOString().slice(0,10),cover:'',body:'',fn:[]};P.push(p);go('edit',p.id)}
+function edit(m){const p=cur();if(!p)return go('list');
+m.innerHTML=`<div style="padding-top:12px"><label>Title</label><input type="text" id="e_t" value="${esc(p.title)}"><label>Subtitle / summary</label><input type="text" id="e_d" value="${esc(p.dek)}">
+<div class="row"><div><label>Category</label><select id="e_c">${S.cats.map(c=>`<option value="${c.id}" ${c.id===p.cat?'selected':''}>${esc(c.name)}</option>`).join('')}</select></div><div><label>Date</label><input type="text" id="e_dt" value="${esc(p.date)}" placeholder="YYYY-MM-DD"></div></div>
+<label>Cover image</label><div class="row"><button onclick="pick(u=>{sync();cur().cover=u;edit($('main'))})">Upload cover</button><button onclick="sync();cur().cover='';edit($('main'))">Remove</button>${p.cover?'<span class="meta">Cover set</span>':''}</div>
+<div class="tb"><button onclick="cmd('bold')"><b>B</b></button><button onclick="cmd('italic')"><i>I</i></button><button onclick="cmd('formatBlock','h2')">H2</button><button onclick="cmd('formatBlock','h3')">H3</button><button onclick="cmd('formatBlock','p')">Text</button><button onclick="cmd('formatBlock','blockquote')">Quote</button><button onclick="cmd('insertUnorderedList')">• List</button><button onclick="cmd('subscript')">x₂ Sub</button><button onclick="cmd('superscript')">x² Sup</button><button onclick="link()">Link</button><button onclick="pick(insImg)">Image</button><button onclick="addFn()">+ Footnote</button></div>
+<div id="ed" contenteditable="true" class="body">${p.body}</div>
+<label>Footnotes (one per line, numbered in order)</label><textarea id="e_f" rows="4">${esc((p.fn||[]).join('\n'))}</textarea>
+<div class="row" style="margin-top:16px"><button class="solid" onclick="savePost()">Save article</button><button onclick="cancelEdit()">Cancel</button><span class="spacer"></span><button onclick="delPost(event)">Delete article</button></div></div>`}
+let rng=null;
+document.addEventListener('selectionchange',()=>{const s=getSelection(),e=$('ed');if(e&&s.rangeCount&&e.contains(s.anchorNode))rng=s.getRangeAt(0).cloneRange()});
+function restore(){const e=$('ed');e.focus();if(rng){const s=getSelection();s.removeAllRanges();s.addRange(rng)}}
+function cmd(c,v){restore();document.execCommand(c,false,v||null)}
+function sync(){const p=cur(),e=$('e_t');if(!p||!e)return;p.title=e.value;p.dek=$('e_d').value;p.cat=$('e_c').value;p.date=$('e_dt').value;p.body=$('ed').innerHTML;p.fn=$('e_f').value.split('\n').map(x=>x.trim()).filter(Boolean)}
+function insImg(u){restore();cmd('insertHTML',`<img src="${u}" alt=""><p><br></p>`)}
+function pick(cb,max=1200){const i=document.createElement('input');i.type='file';i.accept='image/*';
+i.onchange=()=>{const f=i.files[0];if(!f)return;const im=new Image();im.onload=()=>{const k=Math.min(1,max/im.width),c=document.createElement('canvas');c.width=im.width*k;c.height=im.height*k;const x=c.getContext('2d'),png=f.type==='image/png';if(!png){x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height)}x.drawImage(im,0,0,c.width,c.height);cb(c.toDataURL(png?'image/png':'image/jpeg',.85))};im.src=URL.createObjectURL(f)};i.click()}
+function link(){const d=document.createElement('div');d.className='panel';d.innerHTML=`<label>Link URL (select text first)</label><div class="row"><input type="text" id="ip" placeholder="https://"><button class="solid" id="ok">OK</button><button id="no">Cancel</button></div>`;$('ed').before(d);d.querySelector('#ip').focus();
+d.querySelector('#ok').onclick=()=>{const v=d.querySelector('#ip').value.trim();d.remove();if(/^https?:\/\//.test(v)){restore();cmd('createLink',v)}};d.querySelector('#no').onclick=()=>d.remove()}
+function addFn(){const f=$('e_f'),n=f.value.split('\n').filter(x=>x.trim()).length+1;restore();cmd('insertHTML',`<sup>${n}</sup>`);f.value=(f.value.trim()?f.value.trim()+'\n':'')+'Footnote '+n+' text…';f.focus()}
+function savePost(){sync();const p=cur();if(!p.title.trim())p.title='Untitled';mark();go('list')}
+function cancelEdit(){const p=cur();if(p&&!p.title&&!p.body)P=P.filter(x=>x!==p);go('list')}
+function delPost(ev){const b=ev.target;if(b.dataset.s){P=P.filter(x=>x.id!==view.id);mark();return go('list')}b.dataset.s=1;b.textContent='Click again to confirm'}
+function settings(m){m.innerHTML=`<div class="panel"><b>Site identity</b><label>Site name</label><input type="text" id="s_n" value="${esc(S.name)}"><label>Tagline</label><input type="text" id="s_t" value="${esc(S.tag)}">
+<label>Logo</label><div class="row"><button onclick="rd();pick(u=>{S.logo=u;mark();settings($('main'))},600)">Upload logo</button><button onclick="rd();S.logo='';mark();settings($('main'))">Remove logo</button>${S.logo?'<span class="meta">Logo set</span>':''}</div>
+<label>Footer notes</label><textarea id="s_f" rows="4">${esc(S.footer)}</textarea></div>
+<div class="panel"><b>Categories &amp; accent colours</b>${S.cats.map((c,i)=>`<div class="row"><input type="color" value="${c.color}" onchange="S.cats[${i}].color=this.value;mark()"><input type="text" value="${esc(c.name)}" onchange="S.cats[${i}].name=this.value;mark()"><button onclick="rd();S.cats.splice(${i},1);mark();settings($('main'))">Remove</button></div>`).join('')}<button onclick="rd();S.cats.push({id:uid(),name:'New category',color:'#2a9d8f'});mark();settings($('main'))">+ Add category</button></div>
+<button class="solid" onclick="rd();mark();go('list')">Done</button>`}
+function rd(){const n=$('s_n');if(n){S.name=n.value;S.tag=$('s_t').value;S.footer=$('s_f').value}}
+async function img(d){const e=d.match(/^data:image\/(\w+)/)[1].replace('jpeg','jpg'),p=`images/${uid()}.${e}`;await gh(p,'PUT',{message:'Add image',content:d.split(',')[1]});return p}
+async function publish(){
+  $('bmsg').textContent='Publishing…';
+  try{
+    if(S.logo.startsWith('data:'))S.logo=await img(S.logo);
+    for(const p of P){
+      if(p.cover.startsWith('data:'))p.cover=await img(p.cover);
+      for(const m of [...new Set(p.body.match(/src="data:image[^"]+"/g)||[])])p.body=p.body.split(m).join(`src="${await img(m.slice(5,-1))}"`);
+    }
+    for(const [path,obj] of [['data/posts.json',P],['data/site.json',S]]){
+      const r=await gh(path,'PUT',{message:'Update '+path,content:b64(JSON.stringify(obj,null,1)),sha:sha[path]});sha[path]=r.content.sha}
+    dirty=false;$('bmsg').textContent='Published. The live site updates in about a minute.';setTimeout(()=>{if(!dirty)$('bar').style.display='none'},6000);
+  }catch(e){$('bmsg').textContent='Publish failed: '+e.message}
+}
+addEventListener('beforeunload',e=>{if(dirty){e.preventDefault();e.returnValue=''}});
+go('login');
+if(cfg.token&&cfg.repo)connect();
+</script></body></html>
