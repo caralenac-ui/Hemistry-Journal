@@ -3,5 +3,11 @@
  "tag": "CHEMISTRY OF THE RUNWAY",
  "logo": "images/ndl9knu.png",
  "footer": "© 2026 THE HEMISTRY JOURNAL\nAll articles are for educational purposes.",
- "cats": []
+ "cats": [
+  {
+   "id": "01784jn",
+   "name": "DECEMBER 2026",
+   "color": "#99fff3"
+  }
+ ]
 }
