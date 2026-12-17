@@ -1,41 +1,197 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>The Hemistry Journal</title>
-<meta name="description" content="The molecular science of fashion and beauty.">
-<link rel="stylesheet" href="style.css">
-</head><body><div class="wrap">
-<header id="hd"></header><nav id="nav"></nav><main id="main"></main><footer id="ft"></footer>
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--ink:#111;--mute:#666;--line:#ddd;color-scheme:light}
+*{box-sizing:border-box}
+body{margin:0;background:#fff;color:var(--ink);font:17px/1.7 Georgia,"Times New Roman",serif}
+h1,h2,h3,nav,button,label,input,select,.meta,.tag,.ui{font-family:"Helvetica Neue",Helvetica,Arial,sans-serif}
+.wrap{max-width:760px;margin:0 auto;padding:0 20px}
+header{border-bottom:2px solid var(--ink);padding:28px 0 14px;text-align:center}
+header img.logo{max-height:90px;max-width:100%;display:block;margin:0 auto 10px}
+header h1{margin:0;font-size:2.1rem;letter-spacing:.04em;text-transform:uppercase;font-weight:700;cursor:pointer}
+header p{margin:4px 0 0;color:var(--mute);font-size:.85rem;letter-spacing:.08em;text-transform:uppercase;font-family:Helvetica,Arial,sans-serif}
+nav{display:flex;flex-wrap:wrap;gap:8px;padding:12px 0;border-bottom:1px solid var(--line);align-items:center}
+button,select{font-size:.8rem;border:1px solid var(--ink);background:#fff;color:var(--ink);padding:6px 11px;cursor:pointer;border-radius:0}
+button:hover{background:var(--ink);color:#fff}
+button.solid{background:var(--ink);color:#fff}
+.chip{border:1px solid var(--line);display:inline-flex;align-items:center;gap:6px}
+.chip i{width:9px;height:9px;border-radius:50%;display:inline-block}
+.chip.on{border-color:var(--ink)}
+.spacer{flex:1}
+.card{padding:22px 0;border-bottom:1px solid var(--line);cursor:pointer}
+.card h2{margin:6px 0;font-size:1.45rem;line-height:1.25}
+.card:hover h2{text-decoration:underline}
+.card img{width:100%;max-height:260px;object-fit:cover;margin-bottom:8px}
+.tag{font-size:.7rem;letter-spacing:.1em;text-transform:uppercase;border-bottom:3px solid;padding-bottom:1px;display:inline-block;font-weight:700}
+.meta{color:var(--mute);font-size:.78rem}
+.dek{color:#333;margin:0}
+article h1{font-size:2.2rem;line-height:1.2;margin:10px 0}
+article .dek{font-size:1.15rem;color:#444}
+.body img{max-width:100%;height:auto;display:block;margin:20px auto}
+.body h2{font-size:1.4rem;margin:1.6em 0 .3em}.body h3{font-size:1.1rem;margin:1.4em 0 .3em}
+.body blockquote{margin:1.2em 0;padding-left:16px;border-left:3px solid var(--ink);color:#333}
+.body a{color:var(--ink)}
+.fn{border-top:1px solid var(--line);margin-top:30px;padding-top:10px;font-size:.85rem;color:#333}
+.fn ol{padding-left:20px}
+footer{border-top:2px solid var(--ink);margin-top:50px;padding:20px 0 40px;font-size:.8rem;color:var(--mute);font-family:Helvetica,Arial,sans-serif;white-space:pre-line}
+.panel{border:1px solid var(--line);padding:16px;margin:16px 0;font-family:Helvetica,Arial,sans-serif;font-size:.85rem}
+.panel label{display:block;margin:10px 0 3px;font-weight:700}
+input[type=text],textarea{width:100%;border:1px solid #bbb;padding:8px;font:inherit;font-size:.9rem;background:#fff;color:var(--ink)}
+.tb{display:flex;flex-wrap:wrap;gap:4px;margin:10px 0;position:sticky;top:0;background:#fff;padding:6px 0;z-index:5;border-bottom:1px solid var(--line)}
+#ed{min-height:300px;border:1px solid #bbb;padding:14px;outline:none}
+.row{display:flex;gap:8px;align-items:center;margin:6px 0}
+.row input[type=text]{flex:1}
+#bar{position:sticky;top:0;z-index:9;background:#111;color:#fff;font:.8rem Helvetica,Arial,sans-serif;padding:8px 14px;display:none;align-items:center;gap:10px}
+#bar button{background:#fff;color:#111;border-color:#fff}
+#ann{padding:12px 16px;margin:14px 0 0;text-align:center;font:.9rem/1.5 Helvetica,Arial,sans-serif;border:2px solid;white-space:pre-line}
+#ann a{color:inherit;font-weight:700}
+#sub{text-align:center;margin-top:40px}
+#sub a{display:inline-block;background:var(--ink);color:#fff;padding:8px 18px;text-decoration:none;font-size:.85rem}
+#ann:empty,#sub:empty{display:none}
+</style></head>
+<body>
+<div id="bar"><span id="bmsg">Unpublished changes</span><span class="spacer"></span><button onclick="publish()">Publish changes</button></div>
+<div class="wrap">
+<header id="hd"></header>
+<nav id="nav"></nav>
+<div id="ann"></div>
+<main id="main"></main>
+<div id="sub" class="panel"></div>
+<footer id="ft"></footer>
 </div>
+<script id="data" type="application/json">{"site":{"name":"The Hemistry Journal","tag":"The molecular science of fashion & beauty","logo":"","footer":"© 2026 The Hemistry Journal\nAll articles are for educational purposes."},"cats":[{"id":"mat","name":"Materials & Fabrics","color":"#2a9d8f"},{"id":"beauty","name":"Beauty Chemistry","color":"#f08a7e"},{"id":"dye","name":"Dyes & Pigments","color":"#e9c46a"},{"id":"hist","name":"History","color":"#8e6dbf"}],"posts":[{"id":"s1","title":"Why a Runway Wing Can Weigh Almost Nothing","dek":"A look at the polymers and structures that let performers carry sculptural wings.","cat":"mat","date":"2026-12-05","cover":"","body":"<p>Modern runway wings rely on a few key materials: carbon-fibre frames, nylon and polyester mesh, and foam-like polymer composites. Each gets its strength from long-chain molecules aligned along the load path.</p><h2>The chemistry of strength</h2><p>Polyamide (nylon) chains hold together through hydrogen bonds between N–H and C=O groups, producing a fibre that is light yet tough. Water vapour (H<sub>2</sub>O) can slightly soften those bonds.<sup>1</sup></p><blockquote>Sample article: sign in as the owner and click Edit to replace it with your own.</blockquote>","fn":["Sample footnote: replace with your citation."]}]}</script>
 <script>
-const $=id=>document.getElementById(id);
+const SRC=document.documentElement.outerHTML;
+let S=JSON.parse(document.getElementById('data').textContent);
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-let S,P,view={t:'home',id:null,filter:'all'};
+const uid=()=>Math.random().toString(36).slice(2,9);
+const $=id=>document.getElementById(id);
+let canEdit=false,assets=null,art=null,dirty=false,view={t:'home',id:null,filter:'all'};
+const h=location.hash.match(/^#p-(\w+)$/);if(h){view={t:'post',id:h[1],filter:'all'}}
 const cat=id=>S.cats.find(c=>c.id===id)||{name:'Uncategorised',color:'#999'};
 const tagH=id=>{const c=cat(id);return `<span class="tag" style="border-color:${esc(c.color)}">${esc(c.name)}</span>`};
 const fmt=d=>{try{return new Date(d+'T12:00').toLocaleDateString('en-US',{year:'numeric',month:'long',day:'numeric'})}catch(e){return d}};
-async function load(){
-  const t='?t='+Date.now();
-  [S,P]=await Promise.all([fetch('data/site.json'+t).then(r=>r.json()),fetch('data/posts.json'+t).then(r=>r.json())]);
-  document.title=S.name;
-  const m=location.hash.match(/^#p-(\w+)$/);if(m)view={t:'post',id:m[1],filter:'all'};
+const mark=()=>{dirty=true;$('bar').style.display='flex'};
+
+(async()=>{
+  try{const u=await claude.use('user');canEdit=!!u&&((await u.isOwner())||(await u.canEdit()))}catch(e){}
+  if(canEdit){try{art=await claude.use('artifact');assets=await claude.use('assets')}catch(e){}}
   render();
+})();
+render();
+
+function build(){
+  const a=SRC.indexOf('<script id="data"'),b=SRC.indexOf('</scr'+'ipt>',a)+9;
+  return '<!DOCTYPE html>\n'+SRC.slice(0,a)+'<script id="data" type="application/json">'+JSON.stringify(S).replace(/</g,'\\u003c')+'</scr'+'ipt>'+SRC.slice(b);
+}
+async function publish(){
+  if(!art)return alert('Publishing is only available to the owner.');
+  $('bmsg').textContent='Publishing…';
+  try{await art.publish(build())}catch(e){$('bmsg').textContent='Could not publish ('+(e.code||'error')+')'}
 }
 function render(){
-  $('hd').innerHTML=(S.logo?`<img class="logo" src="${esc(S.logo)}" alt="${esc(S.name)} logo">`:'')+`<h1 onclick="go('home','all')">${esc(S.name)}</h1><p>${esc(S.tag)}</p>`;
-  $('ft').textContent=S.footer;
-  $('nav').innerHTML=`<button onclick="go('home','all')">Home</button>`+S.cats.map(c=>`<button class="chip ${view.filter===c.id&&view.t==='home'?'on':''}" onclick="go('home','${c.id}')"><i style="background:${esc(c.color)}"></i>${esc(c.name)}</button>`).join('');
+  const s=S.site;
+  $('hd').innerHTML=(s.logo?`<img class="logo" src="${esc(s.logo)}" alt="logo">`:'')+`<h1 onclick="go('home','all')">${esc(s.name)}</h1><p>${esc(s.tag)}</p>`;
+  $('ft').textContent=s.footer;
+  banner();subscribe();
+  $('nav').innerHTML=`<button onclick="go('home','all')">Home</button>`+
+    S.cats.map(c=>`<button class="chip ${view.filter===c.id&&view.t==='home'?'on':''}" onclick="go('home','${c.id}')"><i style="background:${esc(c.color)}"></i>${esc(c.name)}</button>`).join('')+
+    (canEdit?`<span class="spacer"></span><button class="solid" onclick="newPost()">+ New article</button><button onclick="go('settings')">Site settings</button>`:'');
   const m=$('main');
-  if(view.t==='post'){
-    const p=P.find(x=>x.id===view.id);
-    if(p){document.title=p.title+' — '+S.name;
-      m.innerHTML=`<article style="padding-top:24px"><button onclick="go('home','all')">← All articles</button><div style="margin-top:18px">${tagH(p.cat)}</div><h1>${esc(p.title)}</h1><p class="dek">${esc(p.dek)}</p><div class="meta">${fmt(p.date)}</div>${p.cover?`<img src="${esc(p.cover)}" style="width:100%;margin-top:16px" alt="">`:''}<div class="body">${p.body}</div>${p.fn&&p.fn.length?`<div class="fn"><b class="ui">Footnotes</b><ol>${p.fn.map(f=>`<li>${esc(f)}</li>`).join('')}</ol></div>`:''}</article>`;
-      return scrollTo(0,0)}
-    view.t='home';
-  }
-  const l=P.filter(p=>view.filter==='all'||p.cat===view.filter).sort((a,b)=>b.date.localeCompare(a.date));
+  if(view.t==='home')home(m);else if(view.t==='post')post(m);else if(view.t==='edit'&&canEdit)edit(m);else if(view.t==='settings'&&canEdit)settings(m);else home(m);
+  try{history.replaceState(null,'',view.t==='post'?'#p-'+view.id:location.pathname+location.search)}catch(e){}
+  scrollTo(0,0);
+}
+const web=u=>/^https:\/\//.test(u||'');
+function banner(){
+  const a=S.site.ann||{},e=$('ann'),d=new Date(),today=new Date(d-d.getTimezoneOffset()*60000).toISOString().slice(0,10);
+  if(!a.on||!(a.text||'').trim()||(a.until&&today>a.until)){e.innerHTML='';return}
+  e.style.borderColor=a.color||'#111';
+  e.innerHTML=esc(a.text)+(a.date?`\n<b>Available ${esc(fmt(a.date))}</b>`:'')+(web(a.link)?`\n<a href="${esc(a.link)}" target="_blank" rel="noopener">Learn more</a>`:'');
+}
+function subscribe(){
+  const s=S.site,e=$('sub');
+  e.innerHTML=web(s.subUrl)?`<b>Get The Hemistry Journal by email</b><p>${esc(s.subText||'New articles, announcements and a monthly roundup.')}</p><a href="${esc(s.subUrl)}" target="_blank" rel="noopener">Subscribe</a>`:'';
+}
+function go(t,x){view.t=t;if(t==='home')view.filter=x||'all';else view.id=x||null;render()}
+function home(m){
+  const l=S.posts.filter(p=>view.filter==='all'||p.cat===view.filter).sort((a,b)=>b.date.localeCompare(a.date));
   m.innerHTML=l.length?l.map(p=>`<div class="card" onclick="go('post','${p.id}')">${p.cover?`<img src="${esc(p.cover)}" alt="">`:''}${tagH(p.cat)}<h2>${esc(p.title)}</h2><p class="dek">${esc(p.dek)}</p><div class="meta">${fmt(p.date)}</div></div>`).join(''):'<p class="meta" style="padding:30px 0">No articles yet.</p>';
 }
-function go(t,x){view.t=t;if(t==='home'){view.filter=x||'all';document.title=S.name;history.replaceState(null,'',location.pathname)}else{view.id=x;history.replaceState(null,'','#p-'+x)}render();scrollTo(0,0)}
-load().catch(()=>{$('main').innerHTML='<p style="padding:30px 0">Could not load articles.</p>'});
+function post(m){
+  const p=S.posts.find(x=>x.id===view.id);if(!p){view.t='home';return home(m)}
+  m.innerHTML=`<article style="padding-top:24px"><button onclick="go('home','all')">← All articles</button> ${canEdit?`<button onclick="go('edit','${p.id}')">Edit</button>`:''}<div style="margin-top:18px">${tagH(p.cat)}</div><h1>${esc(p.title)}</h1><p class="dek">${esc(p.dek)}</p><div class="meta">${fmt(p.date)}</div>${p.cover?`<img src="${esc(p.cover)}" style="width:100%;margin-top:16px" alt="">`:''}<div class="body">${p.body}</div>${p.fn&&p.fn.length?`<div class="fn"><b class="ui">Footnotes</b><ol>${p.fn.map(f=>`<li>${esc(f)}</li>`).join('')}</ol></div>`:''}</article>`;
+}
+function newPost(){const p={id:uid(),title:'',dek:'',cat:S.cats[0]?.id||'',date:new Date().toISOString().slice(0,10),cover:'',body:'',fn:[]};S.posts.push(p);view.t='edit';view.id=p.id;render()}
+function edit(m){
+  const p=cur();if(!p)return go('home');
+  m.innerHTML=`<div style="padding-top:20px" class="ui"><label>Title</label><input type="text" id="e_t" value="${esc(p.title)}">
+  <label>Subtitle / summary</label><input type="text" id="e_d" value="${esc(p.dek)}">
+  <div class="row"><div><label>Category</label><select id="e_c">${S.cats.map(c=>`<option value="${c.id}" ${c.id===p.cat?'selected':''}>${esc(c.name)}</option>`).join('')}</select></div>
+  <div><label>Date</label><input type="text" id="e_dt" value="${esc(p.date)}" placeholder="YYYY-MM-DD"></div></div>
+  <label>Cover image</label><div class="row"><button onclick="pick(u=>{sync();cur().cover=u;edit($('main'))})">Upload cover</button><button onclick="sync();cur().cover='';edit($('main'))">Remove</button>${p.cover?'<span class="meta">Cover set</span>':''}</div>
+  <div class="tb">
+  <button onclick="cmd('bold')"><b>B</b></button><button onclick="cmd('italic')"><i>I</i></button>
+  <button onclick="cmd('formatBlock','h2')">H2</button><button onclick="cmd('formatBlock','h3')">H3</button><button onclick="cmd('formatBlock','p')">Text</button><button onclick="cmd('formatBlock','blockquote')">Quote</button>
+  <button onclick="cmd('insertUnorderedList')">• List</button><button onclick="cmd('subscript')">x₂ Sub</button><button onclick="cmd('superscript')">x² Sup</button>
+  <button onclick="link()">Link</button><button onclick="pick(insImg)">Image</button><button onclick="addFn()">+ Footnote</button></div>
+  <div id="ed" contenteditable="true">${p.body}</div>
+  <label>Footnotes (one per line, numbered in order)</label><textarea id="e_f" rows="4">${esc((p.fn||[]).join('\n'))}</textarea>
+  <div class="row" style="margin-top:16px"><button class="solid" onclick="savePost()">Save article</button><button onclick="cancelEdit()">Cancel</button><span class="spacer"></span><button onclick="delPost(event)">Delete article</button></div></div>`;
+}
+let rng=null;
+document.addEventListener('selectionchange',()=>{const s=getSelection(),e=$('ed');if(e&&s.rangeCount&&e.contains(s.anchorNode))rng=s.getRangeAt(0).cloneRange()});
+function restore(){const e=$('ed');e.focus();if(rng){const s=getSelection();s.removeAllRanges();s.addRange(rng)}}
+function cmd(c,v){restore();document.execCommand(c,false,v||null)}
+function cur(){return S.posts.find(x=>x.id===view.id)}
+function sync(){const p=cur(),e=$('e_t');if(!p||!e)return;p.title=e.value;p.dek=$('e_d').value;p.cat=$('e_c').value;p.date=$('e_dt').value;p.body=$('ed').innerHTML;p.fn=$('e_f').value.split('\n').map(x=>x.trim()).filter(Boolean)}
+function insImg(u){restore();cmd('insertHTML',`<img src="${esc(u)}" alt=""><p><br></p>`)}
+function pick(cb,max=1200){
+  if(!assets)return alert('Image upload is only available to the owner.');
+  const i=document.createElement('input');i.type='file';i.accept='image/*';
+  i.onchange=()=>{const f=i.files[0];if(!f)return;
+    const up=b=>assets.upload(b).then(r=>cb(r.url)).catch(e=>alert('Upload failed: '+(e.message||e.code)));
+    if(f.type==='image/svg+xml')return up(f);
+    const im=new Image();im.onload=()=>{const k=Math.min(1,max/im.width),c=document.createElement('canvas');c.width=im.width*k;c.height=im.height*k;
+      const x=c.getContext('2d'),png=f.type==='image/png';if(!png){x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height)}
+      x.drawImage(im,0,0,c.width,c.height);c.toBlob(up,png?'image/png':'image/jpeg',.85)};
+    im.src=URL.createObjectURL(f)};
+  i.click();
+}
+function link(){
+  const d=document.createElement('div');d.className='panel';d.innerHTML=`<label>Link URL (select text first)</label><div class="row"><input type="text" id="ip" placeholder="https://"><button class="solid" id="ok">OK</button><button id="no">Cancel</button></div>`;
+  $('ed').before(d);d.querySelector('#ip').focus();
+  d.querySelector('#ok').onclick=()=>{const v=d.querySelector('#ip').value.trim();d.remove();if(/^https?:\/\//.test(v)){restore();cmd('createLink',v)}};d.querySelector('#no').onclick=()=>d.remove();
+}
+function addFn(){const f=$('e_f'),n=f.value.split('\n').filter(x=>x.trim()).length+1;restore();cmd('insertHTML',`<sup>${n}</sup>`);f.value=(f.value.trim()?f.value.trim()+'\n':'')+'Footnote '+n+' text…';f.focus()}
+function savePost(){sync();const p=cur();if(!p.title.trim())p.title='Untitled';mark();go('post',p.id)}
+function cancelEdit(){const p=cur();if(p&&!p.title&&!p.body)S.posts=S.posts.filter(x=>x!==p);go('home','all')}
+function delPost(ev){const b=ev.target;if(b.dataset.s){S.posts=S.posts.filter(x=>x.id!==view.id);mark();return go('home','all')}b.dataset.s=1;b.textContent='Click again to confirm'}
+function settings(m){
+  const s=S.site;
+  m.innerHTML=`<div class="ui" style="padding-top:20px"><div class="panel"><b>Site identity</b>
+  <label>Site name</label><input type="text" id="s_n" value="${esc(s.name)}"><label>Tagline</label><input type="text" id="s_t" value="${esc(s.tag)}">
+  <label>Logo</label><div class="row"><button onclick="rd();pick(u=>{S.site.logo=u;keep()},600)">Upload logo</button><button onclick="rd();S.site.logo='';keep()">Remove logo</button></div>
+  <label>Footer notes</label><textarea id="s_f" rows="4">${esc(s.footer)}</textarea></div>
+  <div class="panel"><b>Announcement banner</b>
+  <label><input type="checkbox" id="a_on" ${(s.ann||{}).on?'checked':''}> Show banner</label>
+  <label>Message</label><textarea id="a_text" rows="2" placeholder="A new article is on the way!">${esc((s.ann||{}).text)}</textarea>
+  <label>Release date (optional)</label><input type="date" id="a_date" value="${esc((s.ann||{}).date)}">
+  <label>Hide banner after (optional)</label><input type="date" id="a_until" value="${esc((s.ann||{}).until)}">
+  <label>Link (optional, https://)</label><input type="text" id="a_link" value="${esc((s.ann||{}).link)}">
+  <label>Border colour</label><input type="color" id="a_color" value="${esc((s.ann||{}).color||'#111111')}"></div>
+  <div class="panel"><b>Mailing list</b>
+  <label>Signup page link (https://, from your email service)</label><input type="text" id="m_url" value="${esc(s.subUrl)}">
+  <label>Invitation text</label><input type="text" id="m_text" value="${esc(s.subText)}" placeholder="New articles, announcements and a monthly roundup."></div>
+  <div class="panel"><b>Categories &amp; accent colours</b><p class="meta">Each category gets a small colour accent on its tags.</p>
+  ${S.cats.map((c,i)=>`<div class="row"><input type="color" value="${c.color}" onchange="S.cats[${i}].color=this.value;mark()"><input type="text" value="${esc(c.name)}" onchange="S.cats[${i}].name=this.value;mark()"><button onclick="rd();S.cats.splice(${i},1);keep()">Remove</button></div>`).join('')}
+  <button onclick="rd();S.cats.push({id:uid(),name:'New category',color:'#2a9d8f'});keep()">+ Add category</button></div>
+  <button class="solid" onclick="rd();keep(true)">Done</button></div>`;
+}
+function rd(){const n=$('s_n');if(n){S.site.name=n.value;S.site.tag=$('s_t').value;S.site.footer=$('s_f').value;
+  S.site.ann={on:$('a_on').checked,text:$('a_text').value,date:$('a_date').value,until:$('a_until').value,link:$('a_link').value.trim(),color:$('a_color').value};
+  S.site.subUrl=$('m_url').value.trim();S.site.subText=$('m_text').value}}
+function keep(done){mark();if(done)go('home','all');else{const y=scrollY;render();scrollTo(0,y)}}
 </script></body></html>
