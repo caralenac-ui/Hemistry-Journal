@@ -195,3 +195,17 @@ function rd(){const n=$('s_n');if(n){S.site.name=n.value;S.site.tag=$('s_t').val
   S.site.subUrl=$('m_url').value.trim();S.site.subText=$('m_text').value}}
 function keep(done){mark();if(done)go('home','all');else{const y=scrollY;render();scrollTo(0,y)}}
 </script></body></html>
+<form action="https://buttondown.com/api/emails/embed-subscribe/THEHEMISTRYJOURNAL"
+      method="post" style="max-width:420px; font-family:sans-serif;">
+  <label for="bd-email">Get my weekly articles by email</label>
+  <div style="display:flex; gap:8px; margin-top:8px;">
+    <input type="email" name="email" id="bd-email" placeholder="you@example.com" required
+           style="flex:1; padding:10px; border:1px solid #ccc; border-radius:8px;">
+    <input type="hidden" name="embed" value="1">
+    <button type="submit"
+            style="padding:10px 20px; background:#4f46e5; color:#fff;
+                   border:0; border-radius:8px; cursor:pointer;">
+      Subscribe
+    </button>
+  </div>
+</form>
