@@ -74,7 +74,7 @@ const cat=id=>S.cats.find(c=>c.id===id)||{name:'Uncategorised',color:'#999'};
 const tagH=id=>{const c=cat(id);return `<span class="tag" style="border-color:${esc(c.color)}">${esc(c.name)}</span>`};
 const fmt=d=>{try{return new Date(d+'T12:00').toLocaleDateString('en-US',{year:'numeric',month:'long',day:'numeric'})}catch(e){return d}};
 const mark=()=>{dirty=true;$('bar').style.display='flex'};
-
+const web=u=>/^https:\/\//.test(u||'');
 (async()=>{
   try{const u=await claude.use('user');canEdit=!!u&&((await u.isOwner())||(await u.canEdit()))}catch(e){}
   if(canEdit){try{art=await claude.use('artifact');assets=await claude.use('assets')}catch(e){}}
@@ -104,7 +104,6 @@ function render(){
   try{history.replaceState(null,'',view.t==='post'?'#p-'+view.id:location.pathname+location.search)}catch(e){}
   scrollTo(0,0);
 }
-const web=u=>/^https:\/\//.test(u||'');
 function banner(){
   const a=S.site.ann||{},e=$('ann'),d=new Date(),today=new Date(d-d.getTimezoneOffset()*60000).toISOString().slice(0,10);
   if(!a.on||!(a.text||'').trim()||(a.until&&today>a.until)){e.innerHTML='';return}
